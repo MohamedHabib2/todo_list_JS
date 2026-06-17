@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZenTodo — Premium Task Manager</title>
+    <!-- Outfit Font from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons (CDN) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- App Container -->
+    <div class="app-container">
+        <!-- Sidebar Overlay for mobile -->
+        <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-area">
+                    <div class="logo-icon">
+                        <i data-lucide="check-square" class="logo-svg"></i>
+                    </div>
+                    <span class="logo-text">ZenTodo</span>
+                </div>
+            </div>
+
+            <button class="btn btn-primary btn-block btn-new-task" id="btn-sidebar-add">
+                <i data-lucide="plus"></i>
+                <span>Create Task</span>
+            </button>
+
+            <!-- Navigation Links -->
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <span class="section-title">Views</span>
+                    <ul class="nav-list">
+                        <li class="nav-item active" data-filter="all">
+                            <i data-lucide="layers"></i>
+                            <span class="nav-label">All Tasks</span>
+                            <span class="badge badge-neutral" id="count-all">0</span>
+                        </li>
+                        <li class="nav-item" data-filter="today">
+                            <i data-lucide="calendar"></i>
+                            <span class="nav-label">Today</span>
+                            <span class="badge badge-neutral" id="count-today">0</span>
+                        </li>
+                        <li class="nav-item" data-filter="upcoming">
+                            <i data-lucide="calendar-days"></i>
+                            <span class="nav-label">Upcoming</span>
+                            <span class="badge badge-neutral" id="count-upcoming">0</span>
+                        </li>
+                        <li class="nav-item" data-filter="overdue">
+                            <i data-lucide="alert-circle"></i>
+                            <span class="nav-label">Overdue</span>
+                            <span class="badge badge-danger" id="count-overdue">0</span>
+                        </li>
+                        <li class="nav-item" data-filter="completed">
+                            <i data-lucide="check-circle-2"></i>
+                            <span class="nav-label">Completed</span>
+                            <span class="badge badge-neutral" id="count-completed">0</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Projects/Categories Section -->
+                <div class="nav-section">
+                    <div class="section-header">
+                        <span class="section-title">Projects</span>
+                        <button class="btn-icon-sm" id="btn-add-project" title="New Project">
+                            <i data-lucide="plus"></i>
+                        </button>
+                    </div>
+                    <ul class="nav-list" id="projects-list">
+                        <!-- Dynamically populated -->
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Sidebar Footer (Theme Toggle & Settings) -->
+            <div class="sidebar-footer">
+                <div class="theme-toggle" id="theme-toggle-btn">
+                    <div class="toggle-track">
+                        <div class="toggle-thumb"></div>
+                        <div class="toggle-option dark-option">
+                            <i data-lucide="moon"></i>
+                        </div>
+                        <div class="toggle-option light-option">
+                            <i data-lucide="sun"></i>
+                        </div>
+                    </div>
+                    <span class="theme-toggle-label">Theme</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Mobile Header -->
+            <div class="mobile-header">
+                <button class="mobile-menu-btn" id="mobile-menu-toggle-btn">
+                    <i data-lucide="menu"></i>
+                </button>
+                <div class="logo-area">
+                    <div class="logo-icon" style="width: 28px; height: 28px; min-width: 28px; box-shadow: none;">
+                        <i data-lucide="check-square" class="logo-svg" style="width: 14px; height: 14px;"></i>
+                    </div>
+                    <span class="logo-text" style="font-size: 16px;">ZenTodo</span>
+                </div>
+                <div style="width: 36px;"></div> <!-- Spacer -->
+            </div>
+
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <h1 id="view-title">All Tasks</h1>
+                    <p class="current-date" id="current-date">Saturday, June 6</p>
+                </div>
+                
+                <div class="header-right">
+                    <!-- Search bar -->
+                    <div class="search-box">
+                        <i data-lucide="search" class="search-icon"></i>
+                        <input type="text" id="search-input" placeholder="Search tasks... (Press '/' to focus)" autocomplete="off">
+                        <kbd class="search-shortcut">/</kbd>
+                    </div>
+
+                    <!-- Sort Dropdown -->
+                    <div class="sort-wrapper">
+                        <i data-lucide="sliders-horizontal" class="sort-icon"></i>
+                        <select id="sort-select" class="sort-select">
+                            <option value="dueDate">Sort by: Due Date</option>
+                            <option value="priority">Sort by: Priority</option>
+                            <option value="createdAt">Sort by: Date Created</option>
+                            <option value="alphabetical">Sort by: Name (A-Z)</option>
+                        </select>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary btn-icon-only" id="btn-clear-completed" title="Clear Completed Tasks">
+                            <i data-lucide="trash-2"></i>
+                        </button>
+                        <button class="btn btn-secondary btn-icon-only" id="btn-export" title="Export Backup Data">
+                            <i data-lucide="download"></i>
+                        </button>
+                        <button class="btn btn-secondary btn-icon-only" id="btn-import-trigger" title="Import Backup Data">
+                            <i data-lucide="upload"></i>
+                        </button>
+                        <input type="file" id="file-import" accept=".json" style="display: none;">
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Stats Summary Panel -->
+            <section class="stats-dashboard">
+                <!-- Stat Card: Progress -->
+                <div class="stat-card stat-progress">
+                    <div class="stat-card-left">
+                        <div class="radial-progress-container">
+                            <svg viewBox="0 0 100 100" class="radial-svg">
+                                <circle cx="50" cy="50" r="40" class="circle-bg"></circle>
+                                <circle cx="50" cy="50" r="40" class="circle-progress" id="stats-progress-ring"></circle>
+                            </svg>
+                            <div class="progress-text-overlay">
+                                <span id="stats-progress-pct">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card-right">
+                        <span class="stat-num" id="stats-completion-title">Completion Rate</span>
+                        <span class="stat-label" id="stats-completion-subtitle">Keep up the good work!</span>
+                    </div>
+                </div>
+
+                <!-- Stat Card: Pending -->
+                <div class="stat-card">
+                    <div class="stat-icon-wrapper icon-bg-warning">
+                        <i data-lucide="clock"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-num" id="stat-pending-val">0</span>
+                        <span class="stat-label">Pending Tasks</span>
+                    </div>
+                </div>
+
+                <!-- Stat Card: Completed -->
+                <div class="stat-card">
+                    <div class="stat-icon-wrapper icon-bg-success">
+                        <i data-lucide="check-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-num" id="stat-completed-val">0</span>
+                        <span class="stat-label">Completed Today</span>
+                    </div>
+                </div>
+
+                <!-- Stat Card: Overdue -->
+                <div class="stat-card">
+                    <div class="stat-icon-wrapper icon-bg-danger">
+                        <i data-lucide="alert-triangle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-num" id="stat-overdue-val">0</span>
+                        <span class="stat-label">Overdue Tasks</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tasks Area -->
+            <div class="task-list-section">
+                <!-- Drag-and-drop reorder tip -->
+                <div class="reorder-tip" id="reorder-tip">
+                    <i data-lucide="info" class="tip-icon"></i>
+                    <span>Tip: You can drag and drop tasks to manually reorder them when viewing a project.</span>
+                </div>
+
+                <!-- Task Cards List -->
+                <div class="task-list" id="task-list-container">
+                    <!-- Loaded dynamically via JavaScript -->
+                </div>
+
+                <!-- Empty State -->
+                <div class="empty-state" id="empty-state-view">
+                    <div class="empty-illustration">
+                        <i data-lucide="clipboard-list"></i>
+                    </div>
+                    <h3>No tasks found</h3>
+                    <p>Get started by creating a new task, or adjust your active filters.</p>
+                    <button class="btn btn-primary" id="btn-empty-state-add">
+                        <i data-lucide="plus"></i>
+                        <span>Create First Task</span>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Task Modal (Add & Edit) -->
+    <div class="modal-overlay" id="task-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="task-modal-title">Create New Task</h2>
+                <button class="btn-icon-sm close-modal-btn" id="close-task-modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <form id="task-form" class="modal-form">
+                <input type="hidden" id="task-edit-id">
+                
+                <div class="form-group">
+                    <label for="task-title">Task Title <span class="required">*</span></label>
+                    <input type="text" id="task-title" placeholder="What needs to be done?" required autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label for="task-desc">Description / Notes</label>
+                    <textarea id="task-desc" placeholder="Add details or notes about this task..." rows="3"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col">
+                        <label for="task-date">Due Date & Time</label>
+                        <input type="datetime-local" id="task-date">
+                    </div>
+
+                    <div class="form-group col">
+                        <label for="task-priority">Priority</label>
+                        <select id="task-priority">
+                            <option value="low">🟢 Low</option>
+                            <option value="medium" selected>🟡 Medium</option>
+                            <option value="high">🔴 High</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="task-project">Project / Category</label>
+                    <select id="task-project">
+                        <!-- Loaded dynamically -->
+                    </select>
+                </div>
+
+                <!-- Subtasks Manager -->
+                <div class="form-group subtasks-form-section">
+                    <label>Subtasks / Checklist</label>
+                    <div class="subtask-input-wrapper">
+                        <input type="text" id="new-subtask-title" placeholder="Add a step..." autocomplete="off">
+                        <button type="button" class="btn btn-secondary btn-icon-only" id="btn-add-subtask-form" title="Add Step">
+                            <i data-lucide="plus"></i>
+                        </button>
+                    </div>
+                    <ul class="subtask-draft-list" id="subtask-draft-list">
+                        <!-- Loaded dynamically during edit or creation -->
+                    </ul>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary close-modal-btn" id="btn-cancel-task">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="btn-save-task">Save Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Project Modal -->
+    <div class="modal-overlay" id="project-modal">
+        <div class="modal-card modal-card-sm">
+            <div class="modal-header">
+                <h2>Create New Project</h2>
+                <button class="btn-icon-sm close-modal-btn" id="close-project-modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <form id="project-form" class="modal-form">
+                <div class="form-group">
+                    <label for="project-name">Project Name <span class="required">*</span></label>
+                    <input type="text" id="project-name" placeholder="e.g. Work Out, Groceries" required autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label>Project Theme Color</label>
+                    <div class="color-picker-grid">
+                        <label class="color-option">
+                            <input type="radio" name="project-color" value="#6366f1" checked>
+                            <span class="color-swatch" style="background-color: #6366f1;"></span>
+                        </label>
+                        <label class="color-option">
+                            <input type="radio" name="project-color" value="#ec4899">
+                            <span class="color-swatch" style="background-color: #ec4899;"></span>
+                        </label>
+                        <label class="color-option">
+                            <input type="radio" name="project-color" value="#ef4444">
+                            <span class="color-swatch" style="background-color: #ef4444;"></span>
+                        </label>
+                        <label class="color-option">
+                            <input type="radio" name="project-color" value="#f59e0b">
+                            <span class="color-swatch" style="background-color: #f59e0b;"></span>
+                        </label>
+                        <label class="color-option">
+                            <input type="radio" name="project-color" value="#10b981">
+                            <span class="color-swatch" style="background-color: #10b981;"></span>
+                        </label>
+                        <label class="color-option">
+                            <input type="radio" name="project-color" value="#06b6d4">
+                            <span class="color-swatch" style="background-color: #06b6d4;"></span>
+                        </label>
+                        <label class="color-option">
+                            <input type="radio" name="project-color" value="#8b5cf6">
+                            <span class="color-swatch" style="background-color: #8b5cf6;"></span>
+                        </label>
+                        <label class="color-option">
+                            <input type="radio" name="project-color" value="#64748b">
+                            <span class="color-swatch" style="background-color: #64748b;"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary close-modal-btn" id="btn-cancel-project">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Project</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container" id="toast-container"></div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
